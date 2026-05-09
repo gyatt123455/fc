@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Telatro — Offline Launcher</title>
+    <style>
+        :root {
+            --card: #0b1220;
+            --muted: #98a0b3;
+            --accent: #7c5cff;
+            --radius: 14px;
+            --bg: #05080f;
+            color-scheme: dark;
+        }
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; width: 100%;
+            background-color: var(--bg);
+            font-family: system-ui, -apple-system, sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+        /* Launcher UI */
+        #launcher {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100%; text-align: center;
+        }
+        .card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: var(--radius);
+            border: 1px solid #1e293b;
+            max-width: 400px;
+        }
+        .btn {
+            background: var(--accent);
+            color: white; border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer; font-weight: bold;
+            margin-top: 20px; width: 100%;
+        }
+        /* Game UI */
+        #game-container { display: none; width: 100%; height: 100%; position: relative; }
+        canvas { width: 100%; height: 100%; display: block; }
+        #status-overlay {
+            position: absolute; top: 10px; left: 10px;
+            background: rgba(0,0,0,0.7); padding: 10px; font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LAUNCHER SCREEN -->
+    <div id="launcher">
+        <div class="card">
+            <h1>Telatro</h1>
+            <p style="color: var(--muted)">Select a version to launch</p>
+            <button class="btn" onclick="launchGame()">Launch Latest Version</button>
+            <p style="font-size: 12px; margin-top: 15px; color: #475569;">
+                Note: requires <b>love.js</b> and <b>game.js</b> in the same folder.
+            </p>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-container">
+        <div id="status-overlay">Preparing...</div>
+        <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+    </div>
+
+    <script type="text/javascript">
+        var Module = {
+            arguments: ["./"],
+            INITIAL_MEMORY: 1149289489,
+            canvas: document.getElementById("canvas"),
+            setStatus: function(text) {
+                if (text) {
+                    document.getElementById("status-overlay").innerHTML = text;
+                } else if (Module.remainingDependencies === 0) {
+                    document.getElementById("status-overlay").style.display = "none";
+                }
+            },
+            totalDependencies: 0,
+            monitorRunDependencies: function(left) {
+                this.remainingDependencies = left;
+                this.totalDependencies = Math.max(this.totalDependencies, left);
+                Module.setStatus(left ? "Downloading: " + (this.totalDependencies - left) + "/" + this.totalDependencies : "");
+            }
+        };
+
+        function launchGame() {
+            // Hide Launcher, Show Game
+            document.getElementById("launcher").style.display = "none";
+            document.getElementById("game-container").style.display = "block";
+
+            // Dynamically load the Love2D engine scripts
+            loadScript("game.js");
+            loadScript("love.js");
+        }
+
+        function loadScript(src) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            document.body.appendChild(s);
+        }
+    </script>
+</body>
+</html>
